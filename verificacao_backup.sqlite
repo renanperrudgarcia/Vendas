@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Vendas - Brechó</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="http://localhost:8000/css/pdv-custom.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <meta name="csrf-token" content="ZTU4X7JYRGDumP9oFcyru95HlgRdHtCj4hzNZJ21">
+</head>
+<body>
+
+    <!-- Menu Superior Simples -->
+    <nav class="navbar navbar-dark bg-dark py-3">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fs-3 fw-bold" href="http://localhost:8000">
+                <i class="bi bi-shop me-2"></i> Vendas
+            </a>
+            <div class="d-flex gap-3">
+                <a href="http://localhost:8000" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-cart-plus me-1"></i> Nova Venda (PDV)
+                </a>
+                <a href="http://localhost:8000/notas" class="btn btn-outline-warning btn-lg">
+                    <i class="bi bi-receipt-cutoff me-1"></i> Notas
+                </a>
+                <a href="http://localhost:8000/relatorios" class="btn btn-outline-info btn-lg">
+                    <i class="bi bi-bar-chart me-1"></i> Relatórios
+                </a>
+                <a href="http://localhost:8000/backup" class="btn btn-outline-warning btn-lg" title="Baixar Cópia do Banco">
+                    <i class="bi bi-download me-1"></i> Gerar Backup
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid p-4">
+        
+<div x-data="pdvComponent(null)" class="row g-4" @keydown.window.f2.prevent="abrirModal()">
+    
+    <!-- Banner Modo Edição -->
+    <template x-if="vendaId">
+        <div class="col-12">
+            <div class="alert alert-warning border-3 border-warning d-flex justify-content-between align-items-center p-3 shadow-sm" role="alert">
+                <div class="fs-4 fw-bold text-dark">
+                    <i class="bi bi-pencil-square me-2 text-warning"></i>
+                    Modo de Edição: Alterando Venda #<span x-text="vendaId"></span>
+                </div>
+                <a href="http://localhost:8000" class="btn btn-dark btn-lg fw-bold">
+                    <i class="bi bi-x-circle me-1"></i> Cancelar Edição
+                </a>
+            </div>
+        </div>
+    </template>
+
+    <!-- Alerta de Sucesso -->
+    <template x-if="mensagemSucesso">
+        <div class="col-12">
+            <div class="alert alert-success fs-3 fw-bold text-center py-3 shadow" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> <span x-text="mensagemSucesso"></span>
+            </div>
+        </div>
+    </template>
+
+    <!-- Coluna Esquerda: Dados Cliente + Tabela Itens -->
+    <div class="col-lg-7">
+        <div class="card card-pdv p-4 mb-4">
+            <h4 class="fw-bold mb-3 text-secondary"><i class="bi bi-person"></i> Identificação do Cliente <span class="text-danger">*</span></h4>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Cliente <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-lg-custom" x-model="cliente" placeholder="Nome do cliente (Obrigatório)" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Contato (Opcional)</label>
+                    <input type="text" class="form-control form-control-lg-custom" x-model="contato" placeholder="Telefone ou WhatsApp">
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-pdv p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-secondary mb-0"><i class="bi bi-bag"></i> Produtos da Venda <span class="text-danger">*</span></h4>
+                <button type="button" class="btn btn-primary btn-grande px-4" @click="abrirModal()">
+                    <i class="bi bi-plus-lg fs-3"></i> Adicionar Produto (F2)
+                </button>
+            </div>
+
+            <!-- Tabela de Itens -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="font-size: 20px;">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Qtd</th>
+                            <th>Produto</th>
+                            <th class="text-end">Valor Unit.</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template x-for="(item, index) in itens" :key="index">
+                            <tr>
+                                <td class="fw-bold" x-text="item.quantidade"></td>
+                                <td x-text="item.produto"></td>
+                                <td class="text-end" x-text="formatarMoeda(item.valor_unitario)"></td>
+                                <td class="text-end fw-bold" x-text="formatarMoeda(item.valor_total)"></td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-warning btn-lg py-2 px-3 me-1" @click="editarItem(index)">
+                                        <i class="bi bi-pencil-square fs-4"></i> Editar
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-lg py-2 px-3" @click="removerItem(index)">
+                                        <i class="bi bi-trash fs-4"></i> Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
+                        <template x-if="itens.length === 0">
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted fs-4">
+                                    Nenhum produto adicionado. Clique no botão azul <strong>+ Adicionar Produto</strong> acima.
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coluna Direita: Pagamento + Totais + Finalizar -->
+    <div class="col-lg-5">
+        <div class="card card-pdv p-4">
+            <h4 class="fw-bold mb-3 text-secondary"><i class="bi bi-credit-card"></i> Forma de Pagamento</h4>
+            
+            <div class="row g-2 mb-4">
+                <template x-for="opcao in ['Dinheiro', 'PIX', 'Cartão Débito', 'Cartão Crédito', 'Nota']" :key="opcao">
+                    <div class="col-6 payment-option">
+                        <input type="radio" :id="'pag_' + opcao" name="forma_pagamento" :value="opcao" x-model="formaPagamento">
+                        <label :for="'pag_' + opcao" x-text="opcao"></label>
+                    </div>
+                </template>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Resumo Financeiro -->
+            <div class="d-flex justify-content-between fs-4 mb-2">
+                <span>Subtotal:</span>
+                <span class="fw-bold" x-text="formatarMoeda(subtotal)"></span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fs-4">Desconto (R$):</span>
+                <input type="text" class="form-control form-control-lg-custom text-end" style="width: 160px;" x-model="descontoTexto" @input="formatarInputDesconto($event)" placeholder="0,00">
+            </div>
+
+            <div class="card bg-light p-3 text-center mb-4 border-2 border-success">
+                <div class="text-muted fs-5 fw-bold uppercase">VALOR TOTAL</div>
+                <div class="total-destaque" x-text="formatarMoeda(totalFinal)"></div>
+            </div>
+
+            <!-- Informação visual das pendências -->
+            <template x-if="!podeFinalizar">
+                <div class="alert alert-warning border-2 border-warning p-3 mb-4 text-dark shadow-sm">
+                    <div class="fw-bold mb-2 fs-5"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i> Para liberar o botão:</div>
+                    <ul class="mb-0 ps-3 fs-5">
+                        <template x-if="cliente.trim().length < 2">
+                            <li>Digite o <strong>Nome do Cliente</strong></li>
+                        </template>
+                        <template x-if="itens.length === 0">
+                            <li>Adicione <strong>pelo menos 1 produto</strong></li>
+                        </template>
+                        <template x-if="totalFinal <= 0 && itens.length > 0">
+                            <li>O <strong>Valor Total</strong> precisa ser maior que R$ 0,00</li>
+                        </template>
+                    </ul>
+                </div>
+            </template>
+
+            <!-- Botão Finalizar / Salvar -->
+            <button type="button" class="btn btn-finalizar btn-grande w-100 shadow" 
+                    :disabled="!podeFinalizar || enviando"
+                    @click="finalizarVenda()">
+                <i class="bi bi-check-lg fs-1"></i>
+                <span x-text="enviando ? 'GRAVANDO...' : (vendaId ? '[ SALVAR ALTERAÇÕES ]' : '[ FINALIZAR VENDA ]')"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Inclusão Produto -->
+    <div class="modal fade" id="modalProduto" tabindex="-1" aria-hidden="true" x-ref="modalRef">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content card-pdv">
+                <div class="modal-header bg-primary text-white">
+                    <h3 class="modal-title fw-bold"><i class="bi bi-cart-plus"></i> <span x-text="indiceEditando === null ? 'Adicionar Produto' : 'Editar Produto'"></span></h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form @submit.prevent="adicionarItem()">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-4">Quantidade</label>
+                            <input type="number" min="1" class="form-control form-control-lg-custom" x-model.number="novoItem.quantidade" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-4">Nome do Produto</label>
+                            <input type="text" class="form-control form-control-lg-custom" x-model="novoItem.produto" placeholder="Ex: Vestido Floral, Calça Jeans..." x-ref="inputProduto" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-4">Valor Unitário (R$)</label>
+                            <input type="text" class="form-control form-control-lg-custom" x-model="novoItem.valor_unitario_texto" @input="formatarInputValorUnitario($event)" placeholder="0,00" required>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <button type="button" class="btn btn-secondary btn-grande w-50" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-success btn-grande w-50" x-text="indiceEditando === null ? 'Adicionar à Lista' : 'Salvar Alterações'"></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+function pdvComponent(vendaExistente = null) {
+    return {
+        vendaId: vendaExistente ? vendaExistente.id : null,
+        cliente: vendaExistente ? vendaExistente.cliente : '',
+        contato: vendaExistente ? (vendaExistente.contato || '') : '',
+        formaPagamento: vendaExistente ? vendaExistente.forma_pagamento : 'Dinheiro',
+        desconto: vendaExistente ? parseFloat(vendaExistente.desconto) : 0,
+        descontoTexto: vendaExistente && parseFloat(vendaExistente.desconto) > 0 ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(vendaExistente.desconto) : '',
+        itens: vendaExistente ? vendaExistente.itens.map(item => ({
+            quantidade: item.quantidade,
+            produto: item.produto,
+            valor_unitario: parseFloat(item.valor_unitario),
+            valor_total: parseFloat(item.valor_total)
+        })) : [],
+        novoItem: { quantidade: 1, produto: '', valor_unitario: 0, valor_unitario_texto: '' },
+        mensagemSucesso: '',
+        enviando: false,
+        bsModal: null,
+        indiceEditando: null,
+
+        init() {
+            this.bsModal = new bootstrap.Modal(document.getElementById('modalProduto'));
+        },
+
+        abrirModal() {
+            this.indiceEditando = null;
+            this.novoItem = { quantidade: 1, produto: '', valor_unitario: 0, valor_unitario_texto: '' };
+            this.bsModal.show();
+            setTimeout(() => this.$refs.inputProduto.focus(), 300);
+        },
+
+        formatarInputValorUnitario(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            if (!valor) {
+                this.novoItem.valor_unitario_texto = '';
+                this.novoItem.valor_unitario = 0;
+                return;
+            }
+            let numero = (parseInt(valor, 10) / 100).toFixed(2);
+            this.novoItem.valor_unitario = parseFloat(numero);
+            this.novoItem.valor_unitario_texto = new Intl.NumberFormat('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(numero);
+        },
+
+        formatarInputDesconto(e) {
+            let valor = e.target.value.replace(/\D/g, '');
+            if (!valor) {
+                this.descontoTexto = '';
+                this.desconto = 0;
+                return;
+            }
+            let numero = (parseInt(valor, 10) / 100).toFixed(2);
+            this.desconto = parseFloat(numero);
+            this.descontoTexto = new Intl.NumberFormat('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(numero);
+        },
+
+        adicionarItem() {
+            if (!this.novoItem.produto || this.novoItem.quantidade < 1 || this.novoItem.valor_unitario <= 0) {
+                alert('Preencha os dados do produto e um valor unitário maior que zero!');
+                return;
+            }
+            const valorTotal = this.novoItem.quantidade * this.novoItem.valor_unitario;
+            const item = {
+                quantidade: this.novoItem.quantidade,
+                produto: this.novoItem.produto.trim(),
+                valor_unitario: parseFloat(this.novoItem.valor_unitario),
+                valor_total: parseFloat(valorTotal)
+            };
+
+            if (this.indiceEditando === null) {
+                this.itens.push(item);
+            } else {
+                this.itens.splice(this.indiceEditando, 1, item);
+            }
+
+            this.bsModal.hide();
+            this.indiceEditando = null;
+        },
+
+        editarItem(index) {
+            const item = this.itens[index];
+            this.indiceEditando = index;
+            this.novoItem = {
+                quantidade: item.quantidade,
+                produto: item.produto,
+                valor_unitario: parseFloat(item.valor_unitario),
+                valor_unitario_texto: new Intl.NumberFormat('pt-BR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(item.valor_unitario)
+            };
+            this.bsModal.show();
+            setTimeout(() => this.$refs.inputProduto.focus(), 300);
+        },
+
+        removerItem(index) {
+            this.itens.splice(index, 1);
+        },
+
+        get subtotal() {
+            return this.itens.reduce((acc, item) => acc + item.valor_total, 0);
+        },
+
+        get totalFinal() {
+            const desc = parseFloat(this.desconto) || 0;
+            return Math.max(0, this.subtotal - desc);
+        },
+
+        get podeFinalizar() {
+            return this.cliente.trim().length >= 2 && this.itens.length > 0 && this.totalFinal > 0;
+        },
+
+        formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor || 0);
+        },
+
+        async finalizarVenda() {
+            if (!this.cliente.trim()) {
+                alert('Por favor, informe o nome do cliente!');
+                return;
+            }
+            if (this.itens.length === 0) {
+                alert('Adicione pelo menos um produto à venda!');
+                return;
+            }
+            if (this.totalFinal <= 0) {
+                alert('O valor total da venda deve ser maior que zero!');
+                return;
+            }
+
+            this.enviando = true;
+            
+            const url = this.vendaId ? `/venda/${this.vendaId}` : "http://localhost:8000/venda";
+            const method = this.vendaId ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    },
+                    body: JSON.stringify({
+                        cliente: this.cliente.trim(),
+                        contato: this.contato.trim(),
+                        forma_pagamento: this.formaPagamento,
+                        subtotal: this.subtotal,
+                        desconto: this.desconto,
+                        total: this.totalFinal,
+                        itens: this.itens
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    this.mensagemSucesso = data.message;
+                    if (this.vendaId) {
+                        setTimeout(() => {
+                            window.location.href = "http://localhost:8000/relatorios";
+                        }, 1500);
+                    } else {
+                        this.limparTela();
+                        setTimeout(() => { this.mensagemSucesso = ''; }, 3000);
+                    }
+                } else {
+                    alert(data.message || 'Erro ao gravar venda.');
+                }
+            } catch (e) {
+                alert('Erro de comunicação com o servidor local.');
+            } finally {
+                this.enviando = false;
+            }
+        },
+
+        limparTela() {
+            this.cliente = '';
+            this.contato = '';
+            this.formaPagamento = 'Dinheiro';
+            this.desconto = 0;
+            this.descontoTexto = '';
+            this.itens = [];
+        }
+    }
+}
+</script>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+:root {
+    --font-size-base: 20px;
+    --font-size-title: 28px;
+    --font-size-total: 42px;
+    --btn-height: 60px;
+}
+
+body {
+    font-size: var(--font-size-base);
+    background-color: #f4f6f9;
+    color: #1a1a1a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card-pdv {
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    background: #ffffff;
+}
+
+.btn-grande {
+    height: var(--btn-height);
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-finalizar {
+    background-color: #15803d;
+    color: white;
+    font-size: 26px;
+    height: 70px;
+}
+
+.btn-finalizar:hover {
+    background-color: #166534;
+    color: white;
+}
+
+.total-destaque {
+    font-size: var(--font-size-total);
+    font-weight: 900;
+    color: #15803d;
+}
+
+.bg-purple {
+    background-color: #6f42c1;
+}
+
+.bg-brown {
+    background-color: #795548;
+}
+
+.troco-destaque {
+    font-size: 36px;
+    font-weight: 900;
+}
+
+/* Radio buttons grandes para pagamento */
+.payment-option input[type="radio"] {
+    display: none;
+}
+
+.payment-option label {
+    display: block;
+    padding: 16px;
+    border: 3px solid #cbd5e1;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 20px;
+    cursor: pointer;
+    background-color: #fff;
+    transition: all 0.2s;
+}
+
+.payment-option input[type="radio"]:checked + label {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+    color: #1e40af;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+.form-control-lg-custom {
+    font-size: 20px;
+    padding: 12px 16px;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+}
+
+.form-control-lg-custom:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* Telas menores (ex.: notebook 1366x768): compacta a interface
+   para caber sem precisar reduzir o zoom do navegador. */
+@media (max-width: 1450px) {
+    html {
+        zoom: 0.85;
+    }
+
+    main.container-fluid {
+        padding: 0.75rem 1rem !important;
+    }
+
+    .navbar {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+
+    .navbar .btn-lg {
+        padding: 0.4rem 1rem;
+        font-size: 15px;
+    }
+
+    .btn-grande {
+        height: 52px;
+    }
+
+    .btn-finalizar {
+        height: 60px;
+        font-size: 22px;
+    }
+
+    .total-destaque {
+        font-size: 34px;
+    }
+
+    .form-control-lg-custom {
+        padding: 10px 14px;
+    }
+
+    .card-pdv {
+        padding: 1.25rem !important;
+    }
+}

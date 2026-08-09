@@ -1,0 +1,415 @@
+Contexto
+
+Estou desenvolvendo um sistema de caixa para uma loja de brechó utilizando Laravel.
+
+O sistema é extremamente simples e será utilizado por pessoas idosas, portanto a interface deve continuar simples.
+
+Hoje existe apenas uma tela de vendas.
+
+Preciso refatorar o sistema para separar corretamente:
+
+Venda
+Recebimento
+Caixa
+
+O objetivo é seguir a regra correta de fluxo financeiro.
+
+Regra de Negócio
+
+Uma venda é diferente de um recebimento.
+
+Exemplo:
+
+Dia 01
+
+Venda:
+
+Vestido
+R$ 100,00
+
+Forma de pagamento:
+NOTA
+
+Neste momento:
+
+A loja vendeu R$100
+Não entrou dinheiro no caixa
+Existe uma conta a receber de R$100
+
+Depois de alguns dias:
+
+Cliente retorna e paga.
+
+Neste momento:
+
+NÃO é criada uma nova venda.
+Apenas é registrado um recebimento.
+
+Ou seja:
+
+Venda continua sendo uma única.
+
+Recebimentos podem existir vários para a mesma venda.
+
+Exemplo:
+
+Venda
+
+R$100
+
+Recebimentos
+
+R$40
+
+R$60
+
+Venda quitada.
+
+Estrutura
+
+Criar uma tabela de recebimentos.
+
+Exemplo:
+
+recebimentos
+
+id
+
+venda_id
+
+data
+
+valor
+
+forma_pagamento
+
+observacao
+
+created_at
+
+updated_at
+
+Uma venda pode possuir vários recebimentos.
+
+Relacionamento:
+
+Venda
+
+1:N
+
+Recebimentos
+
+Venda
+
+A tabela de vendas continua praticamente igual.
+
+Ela representa apenas a venda da mercadoria.
+
+Não deve ser alterada quando houver recebimentos.
+
+Status da Venda
+
+Criar um status.
+
+Exemplo:
+
+PENDENTE
+PARCIAL
+QUITADA
+
+Regras:
+
+Se não existir recebimento
+
+Status = PENDENTE
+
+Se soma dos recebimentos < total
+
+Status = PARCIAL
+
+Se soma dos recebimentos == total
+
+Status = QUITADA
+
+Tela de Vendas
+
+Continuar listando todas as vendas.
+
+Criar colunas:
+
+Cliente
+
+Data
+
+Total
+
+Recebido
+
+Saldo
+
+Status
+
+Exemplo
+
+Cliente
+
+Maria
+
+Total
+
+100,00
+
+Recebido
+
+40,00
+
+Saldo
+
+60,00
+
+Status
+
+PARCIAL
+Dashboard de Vendas
+
+Os indicadores devem representar vendas, e não dinheiro recebido.
+
+Total Vendido
+
+Somatório de todas as vendas.
+
+Quantidade de vendas
+
+Quantidade de vendas.
+
+Ticket Médio
+
+Total vendido / quantidade.
+
+Não considerar recebimentos.
+
+Nova Tela
+
+Criar uma nova tela:
+
+Recebimentos
+
+Menu:
+
+Recebimentos
+
+Objetivo:
+
+Registrar pagamentos de clientes.
+
+Tela de Recebimentos
+
+Filtros:
+
+Cliente
+
+Status
+
+Período
+
+Mostrar apenas vendas:
+
+Pendentes
+
+Parciais
+
+Quitadas
+
+(opcional)
+
+Tabela
+
+Cliente
+
+Data Venda
+
+Valor Total
+
+Recebido
+
+Saldo
+
+Status
+
+Ações
+
+Botão
+
+Registrar Recebimento
+
+Registrar Recebimento
+
+Ao clicar:
+
+Abrir modal.
+
+Campos:
+
+Valor
+
+Forma de pagamento
+
+Dinheiro
+
+PIX
+
+Débito
+
+Crédito
+
+Transferência
+
+Observação
+
+Botão
+
+Salvar
+
+Validações
+
+Não permitir receber valor maior que o saldo.
+
+Exemplo
+
+Saldo
+
+R$50
+
+Usuário tenta receber
+
+R$80
+
+Exibir erro.
+
+Pagamento Parcial
+
+Permitir.
+
+Exemplo
+
+Venda
+
+300
+
+Recebe
+
+100
+
+Saldo
+
+200
+
+Status
+
+PARCIAL
+
+Venda Quitada
+
+Quando saldo chegar em zero.
+
+Status
+
+QUITADA
+
+Relatório de Recebimentos
+
+Criar indicadores.
+
+Recebido Hoje
+
+Recebido no Período
+
+Quantidade de Recebimentos
+
+Futuro Controle de Caixa
+
+O sistema será expandido posteriormente para possuir caixa.
+
+Portanto estruturar pensando nisso.
+
+Fluxo futuro:
+
+Abrir Caixa
+
+↓
+
+Registrar recebimentos
+
+↓
+
+Registrar sangrias
+
+↓
+
+Registrar suprimentos
+
+↓
+
+Fechar Caixa
+
+Importante
+
+Hoje não existe controle de caixa.
+
+Não implementar ainda.
+
+Apenas deixar a estrutura preparada.
+
+Organização
+
+Utilizar:
+
+Controllers separados.
+Services para regras de negócio.
+Eloquent Relationships.
+Requests para validação.
+Migrations.
+Seeders se necessário.
+
+Evitar lógica diretamente nas Views.
+
+Objetivo Final
+
+O sistema deve seguir esta separação:
+
+VENDA
+↓
+Representa a venda da mercadoria.
+
+RECEBIMENTO
+↓
+Representa a entrada de dinheiro referente à venda.
+
+CAIXA
+↓
+Representa todas as movimentações financeiras do dia.
+
+Nunca somar um recebimento como uma nova venda.
+
+O relatório de vendas deve mostrar apenas vendas.
+
+O relatório de recebimentos deve mostrar apenas entradas financeiras.
+
+O controle de caixa será implementado posteriormente utilizando os recebimentos já cadastrados.
+
+Uma melhoria que eu pediria ao Codex
+
+Em vez de gravar apenas forma_pagamento = NOTA, eu criaria dois conceitos:
+
+Tipo da venda
+À vista
+A prazo (nota/fiado)
+Recebimentos
+Dinheiro
+PIX
+Cartão Débito
+Cartão Crédito
+Transferência
+Outro
+
+Assim, uma venda "a prazo" pode ser quitada depois em PIX, dinheiro ou qualquer outra forma de pagamento, sem precisar alterar a venda original. Essa modelagem fica mais correta e facilita a futura implementação do controle de caixa.
